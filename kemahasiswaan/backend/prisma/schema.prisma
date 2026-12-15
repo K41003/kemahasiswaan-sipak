@@ -1,0 +1,343 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  WAKA3
+  KETUA_BPH
+}
+
+enum SubmissionStatus {
+  MENUNGGU_PEMERIKSAAN
+  SEDANG_DIPERIKSA
+  MEMERLUKAN_REVISI
+  DISETUJUI
+  DITOLAK
+}
+
+enum MemberStatus {
+  AKTIF
+  NONAKTIF
+  ALUMNI
+}
+
+enum BoardPosition {
+  KETUA
+  WAKIL_KETUA
+  SEKRETARIS
+  BENDAHARA
+  KEPALA_DIVISI
+  STAF_DIVISI
+}
+
+enum ActivityStatus {
+  RENCANA
+  BERJALAN
+  SELESAI
+  BATAL
+}
+
+enum TaskStatus {
+  BELUM
+  PROSES
+  SELESAI
+}
+
+enum ReviewAction {
+  MULAI_PERIKSA
+  SETUJU
+  REVISI
+  TOLAK
+}
+
+model Organization {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(150)
+  shortName   String?  @db.VarChar(50)
+  description String?  @db.Text
+  periode     String   @db.VarChar(20) // contoh: 2026/2027
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users            User[]
+  submissions      LetterSubmission[]
+  members          Member[]
+  divisions        Division[]
+  boardAssignments BoardAssignment[]
+  activities       Activity[]
+
+  @@map("organizations")
+}
+
+model User {
+  id             Int      @id @default(autoincrement())
+  name           String   @db.VarChar(150)
+  email          String   @unique @db.VarChar(150)
+  password       String   @db.VarChar(100)
+  role           Role
+  organizationId Int?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization  Organization?      @relation(fields: [organizationId], references: [id])
+  submissions   LetterSubmission[] @relation("SubmittedBy")
+  decisions     LetterSubmission[] @relation("DecidedBy")
+  documents     LetterDocument[]
+  reviews       LetterReview[]
+  notifications Notification[]
+  activityLogs  ActivityLog[]
+
+  @@index([organizationId])
+  @@map("users")
+}
+
+model LetterCategory {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique @db.VarChar(100)
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now())
+
+  submissions LetterSubmission[]
+  templates   LetterTemplate[]
+
+  @@map("letter_categories")
+}
+
+model LetterTemplate {
+  id           Int      @id @default(autoincrement())
+  categoryId   Int
+  name         String   @db.VarChar(150)
+  description  String?  @db.Text
+  fileName     String   @db.VarChar(255)
+  storedName   String   @db.VarChar(100)
+  numberPrefix String   @db.VarChar(50)
+  createdAt    DateTime @default(now())
+
+  category LetterCategory @relation(fields: [categoryId], references: [id])
+
+  @@map("letter_templates")
+}
+
+model LetterSubmission {
+  id             Int              @id @default(autoincrement())
+  organizationId Int
+  categoryId     Int
+  submittedById  Int
+  letterNumber   String           @db.VarChar(100)
+  letterDate     DateTime         @db.Date
+  subject        String           @db.VarChar(255)
+  destination    String           @db.VarChar(255)
+  notes          String?          @db.Text
+  status         SubmissionStatus @default(MENUNGGU_PEMERIKSAAN)
+  submittedAt    DateTime         @default(now())
+  decidedAt      DateTime?
+  decidedById    Int?
+  activityId     Int?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization     @relation(fields: [organizationId], references: [id])
+  category     LetterCategory   @relation(fields: [categoryId], references: [id])
+  submittedBy  User             @relation("SubmittedBy", fields: [submittedById], references: [id])
+  decidedBy    User?            @relation("DecidedBy", fields: [decidedById], references: [id])
+  documents    LetterDocument[]
+  reviews      LetterReview[]
+  activity     Activity?        @relation(fields: [activityId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status])
+  @@index([activityId])
+  @@index([status])
+  @@index([submittedAt])
+  @@map("letter_submissions")
+}
+
+model LetterDocument {
+  id           Int      @id @default(autoincrement())
+  submissionId Int
+  version      Int
+  originalName String   @db.VarChar(255)
+  storedName   String   @db.VarChar(100)
+  mimeType     String   @db.VarChar(150)
+  size         Int
+  uploadedById Int
+  createdAt    DateTime @default(now())
+
+  submission LetterSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  uploadedBy User             @relation(fields: [uploadedById], references: [id])
+
+  @@unique([submissionId, version])
+  @@map("letter_documents")
+}
+
+model LetterReview {
+  id           Int          @id @default(autoincrement())
+  submissionId Int
+  reviewerId   Int
+  action       ReviewAction
+  note         String?      @db.Text
+  createdAt    DateTime     @default(now())
+
+  submission LetterSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  reviewer   User             @relation(fields: [reviewerId], references: [id])
+
+  @@index([submissionId])
+  @@map("letter_reviews")
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  title     String   @db.VarChar(150)
+  message   String   @db.VarChar(500)
+  link      String?  @db.VarChar(255)
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  action    String   @db.VarChar(60)
+  entity    String   @db.VarChar(60)
+  entityId  String?  @db.VarChar(50)
+  detail    String?  @db.VarChar(500)
+  ip        String?  @db.VarChar(60)
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+model Division {
+  id             Int      @id @default(autoincrement())
+  organizationId Int
+  name           String   @db.VarChar(100)
+  description    String?  @db.VarChar(255)
+  createdAt      DateTime @default(now())
+
+  organization Organization      @relation(fields: [organizationId], references: [id])
+  assignments  BoardAssignment[]
+  activities   Activity[]
+
+  @@unique([organizationId, name])
+  @@map("divisions")
+}
+
+// Anggota organisasi (daftar orang). Jabatan per periode ada di BoardAssignment.
+model Member {
+  id             Int          @id @default(autoincrement())
+  organizationId Int
+  name           String       @db.VarChar(150)
+  nim            String       @db.VarChar(30)
+  email          String?      @db.VarChar(150)
+  phone          String?      @db.VarChar(30)
+  major          String?      @db.VarChar(100)
+  angkatan       Int?
+  status         MemberStatus @default(AKTIF)
+  notes          String?      @db.VarChar(255)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization  Organization        @relation(fields: [organizationId], references: [id])
+  assignments   BoardAssignment[]
+  activitiesPic Activity[]          @relation("ActivityPic")
+  tasks         ActivityTask[]
+  committees    ActivityCommittee[]
+
+  @@unique([organizationId, nim])
+  @@index([organizationId, status])
+  @@map("members")
+}
+
+// Kepengurusan: siapa menjabat apa pada periode tertentu (riwayat tetap tersimpan saat ganti periode)
+model BoardAssignment {
+  id             Int           @id @default(autoincrement())
+  organizationId Int
+  memberId       Int
+  periode        String        @db.VarChar(20)
+  position       BoardPosition
+  divisionId     Int?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  member       Member       @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  division     Division?    @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+
+  @@unique([memberId, periode])
+  @@index([organizationId, periode])
+  @@map("board_assignments")
+}
+
+// Program kerja / kegiatan organisasi per periode
+model Activity {
+  id             Int            @id @default(autoincrement())
+  organizationId Int
+  periode        String         @db.VarChar(20)
+  title          String         @db.VarChar(200)
+  description    String?        @db.VarChar(2000)
+  divisionId     Int?
+  picMemberId    Int?
+  startDate      DateTime?      @db.Date
+  endDate        DateTime?      @db.Date
+  location       String?        @db.VarChar(200)
+  status         ActivityStatus @default(RENCANA)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization        @relation(fields: [organizationId], references: [id])
+  division     Division?           @relation(fields: [divisionId], references: [id], onDelete: Restrict)
+  picMember    Member?             @relation("ActivityPic", fields: [picMemberId], references: [id], onDelete: Restrict)
+  tasks        ActivityTask[]
+  committee    ActivityCommittee[]
+  submissions  LetterSubmission[]
+
+  @@index([organizationId, periode])
+  @@index([organizationId, status])
+  @@map("activities")
+}
+
+model ActivityTask {
+  id         Int        @id @default(autoincrement())
+  activityId Int
+  title      String     @db.VarChar(200)
+  assigneeId Int?
+  dueDate    DateTime?  @db.Date
+  status     TaskStatus @default(BELUM)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  assignee Member?  @relation(fields: [assigneeId], references: [id], onDelete: Restrict)
+
+  @@index([activityId])
+  @@map("activity_tasks")
+}
+
+model ActivityCommittee {
+  id         Int      @id @default(autoincrement())
+  activityId Int
+  memberId   Int
+  role       String   @db.VarChar(100)
+  createdAt  DateTime @default(now())
+
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  member   Member   @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@unique([activityId, memberId])
+  @@map("activity_committee")
+}
