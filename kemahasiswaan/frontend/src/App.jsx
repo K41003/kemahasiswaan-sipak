@@ -1,19 +1,19 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
-import ProtectedRoute from './components/ProtectedRoute.jsx';
-import AppLayout from './layouts/AppLayout.jsx';
-import Login from './pages/Login.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import SubmissionList from './pages/SubmissionList.jsx';
-import SubmissionForm from './pages/SubmissionForm.jsx';
-import SubmissionDetail from './pages/SubmissionDetail.jsx';
-import Organizations from './pages/Organizations.jsx';
-import Roster from './pages/Roster.jsx';
-import Activities from './pages/Activities.jsx';
-import ActivityDetail from './pages/ActivityDetail.jsx';
-import Categories from './pages/Categories.jsx';
-import Reports from './pages/Reports.jsx';
-import Notifications from './pages/Notifications.jsx';
-import Profile from './pages/Profile.jsx';
+import { Navigate, Route, Routes } from "react-router-dom";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import AppLayout from "./layouts/AppLayout.jsx";
+import Login from "./pages/Login.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
+import SubmissionList from "./pages/SubmissionList.jsx";
+import SubmissionForm from "./pages/SubmissionForm.jsx";
+import SubmissionDetail from "./pages/SubmissionDetail.jsx";
+import Organizations from "./pages/Organizations.jsx";
+import Roster from "./pages/Roster.jsx";
+import Activities from "./pages/Activities.jsx";
+import ActivityDetail from "./pages/ActivityDetail.jsx";
+import Categories from "./pages/Categories.jsx";
+import Reports from "./pages/Reports.jsx";
+import Notifications from "./pages/Notifications.jsx";
+import Profile from "./pages/Profile.jsx";
 
 export default function App() {
   return (
@@ -32,7 +32,7 @@ export default function App() {
         <Route
           path="pengajuan/baru"
           element={
-            <ProtectedRoute roles={['KETUA_BPH']}>
+            <ProtectedRoute roles={["KETUA_BPH"]}>
               <SubmissionForm />
             </ProtectedRoute>
           }
@@ -41,19 +41,77 @@ export default function App() {
         <Route
           path="arsip"
           element={
-            <ProtectedRoute roles={['WAKA3']}>
+            <ProtectedRoute roles={["WAKA3"]}>
               <SubmissionList key="arsip" archive />
             </ProtectedRoute>
           }
         />
-        <Route path="organisasi" element={<ProtectedRoute roles={['WAKA3']}><Organizations /></ProtectedRoute>} />
-        <Route path="anggota" element={<ProtectedRoute roles={['KETUA_BPH']}><Roster /></ProtectedRoute>} />
-        <Route path="organisasi/:orgId/anggota" element={<ProtectedRoute roles={['WAKA3']}><Roster /></ProtectedRoute>} />
-        <Route path="kegiatan" element={<ProtectedRoute roles={['KETUA_BPH']}><Activities /></ProtectedRoute>} />
+        <Route
+          path="anggota"
+          element={
+            <ProtectedRoute roles={["KETUA_BPH"]}>
+              <Roster />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="pengurus-ormawa"
+          element={
+            <ProtectedRoute roles={["WAKA3"]}>
+              <Roster />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="organisasi/:orgId/anggota"
+          element={
+            <ProtectedRoute roles={["WAKA3"]}>
+              <Roster />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="kegiatan"
+          element={
+            <ProtectedRoute roles={["KETUA_BPH"]}>
+              <Activities />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="kegiatan-ormawa"
+          element={
+            <ProtectedRoute roles={["WAKA3"]}>
+              <Activities />
+            </ProtectedRoute>
+          }
+        />
         <Route path="kegiatan/:id" element={<ActivityDetail />} />
-        <Route path="organisasi/:orgId/kegiatan" element={<ProtectedRoute roles={['WAKA3']}><Activities /></ProtectedRoute>} />
-        <Route path="kategori" element={<ProtectedRoute roles={['WAKA3']}><Categories /></ProtectedRoute>} />
-        <Route path="laporan" element={<ProtectedRoute roles={['WAKA3']}><Reports /></ProtectedRoute>} />
+        <Route
+          path="organisasi/:orgId/kegiatan"
+          element={
+            <ProtectedRoute roles={["WAKA3"]}>
+              <Activities />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="kategori"
+          element={
+            <ProtectedRoute roles={["WAKA3"]}>
+              <Categories />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="laporan"
+          element={
+            <ProtectedRoute roles={["WAKA3"]}>
+              <Reports />
+            </ProtectedRoute>
+          }
+        />
         <Route path="notifikasi" element={<Notifications />} />
         <Route path="profil" element={<Profile />} />
       </Route>
