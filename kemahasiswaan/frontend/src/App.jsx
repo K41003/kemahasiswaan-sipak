@@ -55,6 +55,14 @@ export default function App() {
           }
         />
         <Route
+          path="organisasi"
+          element={
+            <ProtectedRoute roles={["WAKA3"]}>
+              <Organizations />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="pengurus-ormawa"
           element={
             <ProtectedRoute roles={["WAKA3"]}>
