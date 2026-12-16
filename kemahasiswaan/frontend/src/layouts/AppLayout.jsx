@@ -26,7 +26,7 @@ const MENU_WAKA = [
   { to: "/arsip", label: "Arsip Digital", icon: Archive },
   { to: "/kegiatan-ormawa", label: "Program Kerja", icon: CalendarCheck },
   { to: "/pengurus-ormawa", label: "Kepengurusan", icon: UsersRound },
-  { to: "/organisasi", label: "Organisasi", icon: Building2 },
+  // { to: "/organisasi", label: "Organisasi", icon: Building2 },
   { to: "/kategori", label: "Jenis Surat", icon: Tags },
   { to: "/laporan", label: "Laporan", icon: BarChart3 },
   { to: "/notifikasi", label: "Notifikasi", icon: Bell },
