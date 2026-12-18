@@ -65,7 +65,29 @@ export default function Activities() {
 
   useEffect(() => {
     const t = setTimeout(load, q ? 300 : 0);
-    return () => clearTimeout(t);
+    const exportCsv = () => {
+    const headers = ['Nama Proker', 'Periode', 'Tanggal', 'Divisi', 'Status', 'LPJ', 'Dokumentasi', 'Keterangan Batal'];
+    const rows = data.items.map((a) => [
+      `"${(a.title || '').replace(/"/g, '""')}"`,
+      `"${a.periode || ''}"`,
+      `"${fmtRange(a.startDate, a.endDate)}"`,
+      `"${a.division?.name || '-'}"`,
+      `"${ACTIVITY_STATUS[a.status]?.label || a.status}"`,
+      `"${a.lpjName || '-'}"`,
+      `"${a.documentationName || '-'}"`,
+      `"${(a.cancelReason || '-').replace(/"/g, '""')}"`,
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Rekap-Proker-${shownPeriode || 'Semua'}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return () => clearTimeout(t);
   }, [periode, status, q, activeOrgId]);
 
   const org = isWaka
@@ -73,7 +95,29 @@ export default function Activities() {
     : null;
 
   if (isWaka && orgs.length > 0 && activeOrgId && !org) {
-    return (
+    const exportCsv = () => {
+    const headers = ['Nama Proker', 'Periode', 'Tanggal', 'Divisi', 'Status', 'LPJ', 'Dokumentasi', 'Keterangan Batal'];
+    const rows = data.items.map((a) => [
+      `"${(a.title || '').replace(/"/g, '""')}"`,
+      `"${a.periode || ''}"`,
+      `"${fmtRange(a.startDate, a.endDate)}"`,
+      `"${a.division?.name || '-'}"`,
+      `"${ACTIVITY_STATUS[a.status]?.label || a.status}"`,
+      `"${a.lpjName || '-'}"`,
+      `"${a.documentationName || '-'}"`,
+      `"${(a.cancelReason || '-').replace(/"/g, '""')}"`,
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Rekap-Proker-${shownPeriode || 'Semua'}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
       <div className="alert alert-warning">
         Organisasi tidak ditemukan. <Link to="/organisasi">Kembali</Link>
       </div>
@@ -82,6 +126,28 @@ export default function Activities() {
   if (!data) return <Loading />;
 
   const shownPeriode = periode || data.periode;
+
+  const exportCsv = () => {
+    const headers = ['Nama Proker', 'Periode', 'Tanggal', 'Divisi', 'Status', 'LPJ', 'Dokumentasi', 'Keterangan Batal'];
+    const rows = data.items.map((a) => [
+      `"${(a.title || '').replace(/"/g, '""')}"`,
+      `"${a.periode || ''}"`,
+      `"${fmtRange(a.startDate, a.endDate)}"`,
+      `"${a.division?.name || '-'}"`,
+      `"${ACTIVITY_STATUS[a.status]?.label || a.status}"`,
+      `"${a.lpjName || '-'}"`,
+      `"${a.documentationName || '-'}"`,
+      `"${(a.cancelReason || '-').replace(/"/g, '""')}"`,
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Rekap-Proker-${shownPeriode || 'Semua'}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <>
@@ -107,12 +173,19 @@ export default function Activities() {
               : "Rencanakan kegiatan, bentuk panitia, dan pantau progres tugas."}
           </small>
         </div>
-        {!isWaka && (
-          <button className="btn btn-primary" onClick={() => setEdit({})}>
-            <Plus size={18} className="me-1" />
-            Tambah Kegiatan
-          </button>
-        )}
+        <div className="d-flex gap-2">
+          {data.items.length > 0 && (
+            <button type="button" className="btn btn-outline-secondary" onClick={exportCsv}>
+              <FileText size={16} className="me-1" /> Ekspor Rekap
+            </button>
+          )}
+          {!isWaka && (
+            <button className="btn btn-primary" onClick={() => setEdit({})}>
+              <Plus size={18} className="me-1" />
+              Tambah Kegiatan
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="d-flex flex-wrap gap-2 mb-3">

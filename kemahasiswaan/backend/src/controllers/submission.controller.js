@@ -33,7 +33,7 @@ async function findScoped(user, id) {
 }
 
 export const list = asyncHandler(async (req, res) => {
-  const { q, status, categoryId, organizationId, dateFrom, dateTo, arsip } =
+  const { q, status, categoryId, organizationId, activityId, dateFrom, dateTo, arsip } =
     req.query;
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10));
@@ -42,6 +42,7 @@ export const list = asyncHandler(async (req, res) => {
   if (req.user.role === "WAKA3" && organizationId)
     where.organizationId = Number(organizationId);
   if (categoryId) where.categoryId = Number(categoryId);
+  if (activityId) where.activityId = Number(activityId);
   if (arsip) where.status = { in: FINAL };
   if (status) where.status = status;
   if (q) {

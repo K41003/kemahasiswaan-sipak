@@ -102,11 +102,49 @@ export default function ActivityDetail() {
       <div className="row g-3">
         <div className="col-lg-8">
           <div className="card mb-3">
-            <div className="card-header fw-semibold">
-              {a.status === 'BATAL' ? 'Keterangan Pembatalan Proker' : 'Realisasi Proker (LPJ & Dokumentasi)'}
+            <div className="card-header fw-semibold d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <span>Status & Realisasi Proker</span>
+              {!isWaka && (
+                <div className="btn-group btn-group-sm" role="group">
+                  <button
+                    type="button"
+                    className={`btn ${a.status === 'RENCANA' || a.status === 'BERJALAN' ? 'btn-primary' : 'btn-outline-primary'}`}
+                    onClick={async () => {
+                      await api.put(`/activities/${a.id}`, { ...a, status: 'BERJALAN' });
+                      load();
+                    }}
+                  >
+                    Rencana / Berjalan
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn ${a.status === 'SELESAI' ? 'btn-success' : 'btn-outline-success'}`}
+                    onClick={async () => {
+                      await api.put(`/activities/${a.id}`, { ...a, status: 'SELESAI' });
+                      load();
+                    }}
+                  >
+                    Terlaksana
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn ${a.status === 'BATAL' ? 'btn-danger' : 'btn-outline-danger'}`}
+                    onClick={async () => {
+                      await api.put(`/activities/${a.id}`, { ...a, status: 'BATAL' });
+                      load();
+                    }}
+                  >
+                    Batal
+                  </button>
+                </div>
+              )}
             </div>
             <div className="card-body">
-              {a.status === 'BATAL' ? (
+              {a.status === 'RENCANA' || a.status === 'BERJALAN' ? (
+                <div className="text-muted small">
+                  Proker masih dalam tahap perencanaan/pelaksanaan. Jika sudah selesai, klik <strong>Terlaksana</strong> untuk mengunggah LPJ &amp; Dokumentasi, atau klik <strong>Batal</strong> jika tidak terlaksana.
+                </div>
+              ) : a.status === 'BATAL' ? (
                 <div>
                   <p className="text-muted small mb-2">
                     Proker ini berstatus <strong>Batal</strong>. Berikan keterangan alasan pembatalan proker.
@@ -141,85 +179,87 @@ export default function ActivityDetail() {
                   )}
                 </div>
               ) : (
-                <div className="d-flex flex-column gap-3">
-                  <div className="alert alert-info py-2 mb-0 small">
-                    Setelah proker terlaksana, silakan unggah <strong>LPJ</strong> dan <strong>Dokumentasi</strong> kegiatan.
+                <div className="row g-3">
+                  <div className="col-md-6">
+                    <div className="border rounded p-3 h-100">
+                      <div className="fw-semibold mb-1">1. Laporan Pertanggungjawaban (LPJ)</div>
+                      {a.lpjName ? (
+                        <div className="mb-2">
+                          <a
+                            href={`${api.defaults.baseURL || '/api'}/activities/${a.id}/download/lpj`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn btn-sm btn-outline-success"
+                          >
+                            Unduh LPJ: {a.lpjName}
+                          </a>
+                        </div>
+                      ) : (
+                        <div className="text-muted small mb-2">Belum ada file LPJ yang diunggah.</div>
+                      )}
+                      {!isWaka && (
+                        <form
+                          onSubmit={async (e) => {
+                            e.preventDefault();
+                            const file = e.target.lpjFile.files[0];
+                            if (!file) return toast.error('Pilih file LPJ terlebih dahulu.');
+                            const fd = new FormData();
+                            fd.append('file', file);
+                            try {
+                              const { data } = await api.post(`/activities/${a.id}/lpj`, fd);
+                              toast.success(data.message);
+                              load();
+                            } catch (err) {
+                              toast.error(errMsg(err));
+                            }
+                          }}
+                        >
+                          <input type="file" name="lpjFile" className="form-control form-control-sm mb-2" accept=".pdf,.doc,.docx" />
+                          <button className="btn btn-sm btn-primary">Simpan LPJ</button>
+                        </form>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="border rounded p-3">
-                    <div className="fw-semibold mb-1">1. Laporan Pertanggungjawaban (LPJ)</div>
-                    {a.lpjName ? (
-                      <div className="mb-2">
-                        <a
-                          href={`${api.defaults.baseURL || '/api'}/activities/${a.id}/download/lpj`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn btn-sm btn-outline-success"
+                  <div className="col-md-6">
+                    <div className="border rounded p-3 h-100">
+                      <div className="fw-semibold mb-1">2. Dokumentasi Kegiatan</div>
+                      {a.documentationName ? (
+                        <div className="mb-2">
+                          <a
+                            href={`${api.defaults.baseURL || '/api'}/activities/${a.id}/download/documentation`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn btn-sm btn-outline-success"
+                          >
+                            Unduh Dokumentasi: {a.documentationName}
+                          </a>
+                        </div>
+                      ) : (
+                        <div className="text-muted small mb-2">Belum ada file dokumentasi yang diunggah.</div>
+                      )}
+                      {!isWaka && (
+                        <form
+                          onSubmit={async (e) => {
+                            e.preventDefault();
+                            const file = e.target.docFile.files[0];
+                            if (!file) return toast.error('Pilih file dokumentasi terlebih dahulu.');
+                            const fd = new FormData();
+                            fd.append('file', file);
+                            try {
+                              const { data } = await api.post(`/activities/${a.id}/documentation`, fd);
+                              toast.success(data.message);
+                              load();
+                            } catch (err) {
+                              toast.error(errMsg(err));
+                            }
+                          }}
                         >
-                          Unduh LPJ: {a.lpjName}
-                        </a>
-                      </div>
-                    ) : (
-                      <div className="text-muted small mb-2">Belum ada file LPJ yang diunggah.</div>
-                    )}
-                    {!isWaka && (
-                      <input
-                        type="file"
-                        className="form-control form-control-sm"
-                        accept=".pdf,.doc,.docx"
-                        onChange={async (e) => {
-                          const file = e.target.files[0];
-                          if (!file) return;
-                          const fd = new FormData();
-                          fd.append('file', file);
-                          try {
-                            const { data } = await api.post(`/activities/${a.id}/lpj`, fd);
-                            toast.success(data.message);
-                            load();
-                          } catch (err) {
-                            toast.error(errMsg(err));
-                          }
-                        }}
-                      />
-                    )}
-                  </div>
-
-                  <div className="border rounded p-3">
-                    <div className="fw-semibold mb-1">2. Dokumentasi Kegiatan</div>
-                    {a.documentationName ? (
-                      <div className="mb-2">
-                        <a
-                          href={`${api.defaults.baseURL || '/api'}/activities/${a.id}/download/documentation`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="btn btn-sm btn-outline-success"
-                        >
-                          Unduh Dokumentasi: {a.documentationName}
-                        </a>
-                      </div>
-                    ) : (
-                      <div className="text-muted small mb-2">Belum ada file dokumentasi yang diunggah.</div>
-                    )}
-                    {!isWaka && (
-                      <input
-                        type="file"
-                        className="form-control form-control-sm"
-                        accept=".pdf,.zip,.jpg,.jpeg,.png"
-                        onChange={async (e) => {
-                          const file = e.target.files[0];
-                          if (!file) return;
-                          const fd = new FormData();
-                          fd.append('file', file);
-                          try {
-                            const { data } = await api.post(`/activities/${a.id}/documentation`, fd);
-                            toast.success(data.message);
-                            load();
-                          } catch (err) {
-                            toast.error(errMsg(err));
-                          }
-                        }}
-                      />
-                    )}
+                          <input type="file" name="docFile" className="form-control form-control-sm mb-2" accept=".pdf,.zip,.jpg,.jpeg,.png" />
+                          <button className="btn btn-sm btn-primary">Simpan Dokumentasi</button>
+                        </form>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}

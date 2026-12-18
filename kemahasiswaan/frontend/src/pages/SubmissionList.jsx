@@ -9,7 +9,7 @@ import Pagination from '../components/Pagination.jsx';
 import SubmissionTable from '../components/SubmissionTable.jsx';
 import { STATUS } from '../utils/format.js';
 
-const EMPTY = { q: '', status: '', categoryId: '', organizationId: '', dateFrom: '', dateTo: '' };
+const EMPTY = { q: '', status: '', categoryId: '', organizationId: '', activityId: '', dateFrom: '', dateTo: '' };
 
 export default function SubmissionList({ archive = false }) {
   const { isWaka } = useAuth();
@@ -21,9 +21,11 @@ export default function SubmissionList({ archive = false }) {
   const [loading, setLoading] = useState(true);
   const [cats, setCats] = useState([]);
   const [orgs, setOrgs] = useState([]);
+  const [acts, setActs] = useState([]);
 
   useEffect(() => {
     api.get('/categories').then((r) => setCats(r.data.items)).catch(() => {});
+    api.get('/activities', { params: { periode: 'SEMUA' } }).then((r) => setActs(r.data.items || [])).catch(() => {});
     if (isWaka) api.get('/organizations').then((r) => setOrgs(r.data.items)).catch(() => {});
   }, [isWaka]);
 
@@ -91,6 +93,14 @@ export default function SubmissionList({ archive = false }) {
               <option value="">Semua jenis surat</option>
               {cats.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
+            </select>
+          </div>
+          <div className="col-6 col-md-4">
+            <select className="form-select" value={form.activityId} onChange={set('activityId')}>
+              <option value="">Semua kegiatan</option>
+              {acts.map((a) => (
+                <option key={a.id} value={a.id}>{a.title}</option>
               ))}
             </select>
           </div>

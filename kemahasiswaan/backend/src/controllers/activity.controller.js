@@ -239,6 +239,17 @@ export const uploadLpj = asyncHandler(async (req, res) => {
     where: { id: a.id },
     data: { lpjPath: req.file.path || req.file.filename, lpjName: req.file.originalname },
   });
+  const wakaUsers = await prisma.user.findMany({ where: { role: 'WAKA3', isActive: true }, select: { id: true } });
+  if (wakaUsers.length > 0) {
+    await prisma.notification.createMany({
+      data: wakaUsers.map((u) => ({
+        userId: u.id,
+        title: 'LPJ Proker Diunggah',
+        message: `${a.title} telah mengunggah file LPJ.`,
+        link: `/kegiatan/${a.id}`,
+      })),
+    });
+  }
   res.json({ message: 'LPJ berhasil diunggah.', activity: updated });
 });
 
@@ -249,6 +260,17 @@ export const uploadDocumentation = asyncHandler(async (req, res) => {
     where: { id: a.id },
     data: { documentationPath: req.file.path || req.file.filename, documentationName: req.file.originalname },
   });
+  const wakaUsers = await prisma.user.findMany({ where: { role: 'WAKA3', isActive: true }, select: { id: true } });
+  if (wakaUsers.length > 0) {
+    await prisma.notification.createMany({
+      data: wakaUsers.map((u) => ({
+        userId: u.id,
+        title: 'Dokumentasi Proker Diunggah',
+        message: `${a.title} telah mengunggah dokumentasi kegiatan.`,
+        link: `/kegiatan/${a.id}`,
+      })),
+    });
+  }
   res.json({ message: 'Dokumentasi berhasil diunggah.', activity: updated });
 });
 
@@ -260,6 +282,17 @@ export const saveCancelReason = asyncHandler(async (req, res) => {
     where: { id: a.id },
     data: { status: 'BATAL', cancelReason: reason },
   });
+  const wakaUsers = await prisma.user.findMany({ where: { role: 'WAKA3', isActive: true }, select: { id: true } });
+  if (wakaUsers.length > 0) {
+    await prisma.notification.createMany({
+      data: wakaUsers.map((u) => ({
+        userId: u.id,
+        title: 'Proker Dibatalkan',
+        message: `${a.title} dibatalkan: ${reason}`,
+        link: `/kegiatan/${a.id}`,
+      })),
+    });
+  }
   res.json({ message: 'Keterangan pembatalan disimpan.', activity: updated });
 });
 
