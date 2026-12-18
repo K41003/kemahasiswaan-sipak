@@ -14,8 +14,8 @@ const submissionFields = [
   body('categoryId').isInt({ min: 1 }).withMessage('Jenis surat wajib dipilih.'),
   body('letterNumber').optional({ values: 'falsy' }).trim().isLength({ max: 100 }).withMessage('Nomor surat maksimal 100 karakter.'),
   body('letterDate').isISO8601().withMessage('Tanggal surat tidak valid.'),
-  body('subject').trim().notEmpty().withMessage('Perihal surat wajib diisi.').isLength({ max: 255 }).withMessage('Perihal maksimal 255 karakter.'),
-  body('destination').trim().notEmpty().withMessage('Tujuan surat wajib diisi.').isLength({ max: 255 }).withMessage('Tujuan maksimal 255 karakter.'),
+  body('subject').optional({ values: 'falsy' }).trim().isLength({ max: 255 }).withMessage('Perihal maksimal 255 karakter.'),
+  body('destination').optional({ values: 'falsy' }).trim().isLength({ max: 255 }).withMessage('Tujuan maksimal 255 karakter.'),
   body('notes').optional({ values: 'falsy' }).trim().isLength({ max: 2000 }).withMessage('Keterangan maksimal 2000 karakter.'),
   body('activityId').optional({ values: 'falsy' }).isInt({ min: 1 }).withMessage('Kegiatan tidak valid.'),
 ];

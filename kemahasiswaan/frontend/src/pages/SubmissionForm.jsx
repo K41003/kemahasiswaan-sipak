@@ -19,11 +19,7 @@ export default function SubmissionForm() {
   const [f, setF] = useState({
     categoryId: "",
     activityId: search.get("kegiatan") || "",
-    letterNumber: "",
     letterDate: today(),
-    subject: "",
-    destination: "",
-    notes: "",
   });
   const [file, setFile] = useState(null);
   const [errors, setErrors] = useState({});
@@ -72,8 +68,6 @@ export default function SubmissionForm() {
     const er = {};
     if (!f.categoryId) er.categoryId = "Jenis surat wajib dipilih.";
     if (!f.letterDate) er.letterDate = "Tanggal surat wajib diisi.";
-    if (!f.subject.trim()) er.subject = "Perihal wajib diisi.";
-    if (!f.destination.trim()) er.destination = "Tujuan surat wajib diisi.";
     const fe = validateFile(file);
     if (fe) er.file = fe;
     return er;
@@ -85,8 +79,11 @@ export default function SubmissionForm() {
     setErrors(er);
     if (Object.keys(er).length) return;
 
+    const selectedCat = cats.find((c) => String(c.id) === String(f.categoryId));
     const fd = new FormData();
     Object.entries(f).forEach(([k, v]) => fd.append(k, v));
+    fd.append("subject", selectedCat?.name || file?.name || "Pengajuan Surat");
+    fd.append("destination", "Wakil Ketua III Bidang Kemahasiswaan");
     fd.append("file", file);
     setBusy(true);
     try {
@@ -154,7 +151,19 @@ export default function SubmissionForm() {
               </div>
             )}
           </div>
-          <div className="col-12">
+          <div className="col-md-6">
+            <label className="form-label fw-semibold">
+              Tanggal Surat <span className="text-danger">*</span>
+            </label>
+            <input
+              type="date"
+              className={field("letterDate")}
+              value={f.letterDate}
+              onChange={set("letterDate")}
+            />
+            {fb("letterDate")}
+          </div>
+          <div className="col-md-6">
             <label className="form-label fw-semibold">Kegiatan Terkait</label>
             <select
               className="form-select"
@@ -172,70 +181,6 @@ export default function SubmissionForm() {
               Opsional. Menautkan surat ke program kerja agar proposal, izin,
               dan LPJ satu kegiatan terkumpul di satu tempat.
             </div>
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">Nomor Surat</label>
-            <input
-              className={field("letterNumber")}
-              value={f.letterNumber}
-              onChange={set("letterNumber")}
-              maxLength={100}
-              placeholder="Kosongkan untuk penomoran otomatis"
-            />
-            {fb("letterNumber")}
-            <div className="form-text">
-              Opsional. Jika dikosongkan, sistem akan membuat nomor surat
-              otomatis sesuai urutan kategori dan tahun.
-            </div>
-          </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold">
-              Tanggal Surat <span className="text-danger">*</span>
-            </label>
-            <input
-              type="date"
-              className={field("letterDate")}
-              value={f.letterDate}
-              onChange={set("letterDate")}
-            />
-            {fb("letterDate")}
-          </div>
-          <div className="col-12">
-            <label className="form-label fw-semibold">
-              Perihal <span className="text-danger">*</span>
-            </label>
-            <input
-              className={field("subject")}
-              value={f.subject}
-              onChange={set("subject")}
-              maxLength={255}
-            />
-            {fb("subject")}
-          </div>
-          <div className="col-12">
-            <label className="form-label fw-semibold">
-              Tujuan Surat <span className="text-danger">*</span>
-            </label>
-            <input
-              className={field("destination")}
-              value={f.destination}
-              onChange={set("destination")}
-              maxLength={255}
-              placeholder="Contoh: Wakil Ketua III Bidang Kemahasiswaan"
-            />
-            {fb("destination")}
-          </div>
-          <div className="col-12">
-            <label className="form-label fw-semibold">
-              Keterangan Tambahan
-            </label>
-            <textarea
-              className={field("notes")}
-              rows="3"
-              value={f.notes}
-              onChange={set("notes")}
-              maxLength={2000}
-            />
           </div>
           <div className="col-12">
             <label className="form-label fw-semibold">
