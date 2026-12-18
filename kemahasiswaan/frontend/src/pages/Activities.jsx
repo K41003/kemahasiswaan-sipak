@@ -180,28 +180,7 @@ export default function Activities() {
                     {a.picMember ? ` · PJ: ${a.picMember.name}` : ""}
                   </div>
                   <div className="mt-auto">
-                    <div className="d-flex justify-content-between small mb-1">
-                      <span>
-                        {a.progress.total
-                          ? `${a.progress.done} dari ${a.progress.total} tugas selesai`
-                          : "Belum ada tugas"}
-                      </span>
-                      <span className="fw-semibold">{a.progress.percent}%</span>
-                    </div>
-                    <div
-                      className="progress"
-                      style={{ height: 6 }}
-                      role="progressbar"
-                      aria-valuenow={a.progress.percent}
-                      aria-valuemin="0"
-                      aria-valuemax="100"
-                    >
-                      <div
-                        className="progress-bar"
-                        style={{ width: `${a.progress.percent}%` }}
-                      />
-                    </div>
-                    <div className="small text-muted mt-2">
+                    <div className="small text-muted">
                       <Users size={14} className="me-1" />
                       {a._count.committee} panitia
                       <FileText size={14} className="ms-3 me-1" />
