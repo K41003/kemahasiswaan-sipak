@@ -12,6 +12,7 @@ import organizationRoutes, { accountRouter } from './organization.routes.js';
 import rosterRoutes from './roster.routes.js';
 import activityRoutes from './activity.routes.js';
 import templateRoutes from './template.routes.js';
+import kepengurusanRoutes from './kepengurusan.routes.js';
 
 const router = Router();
 
@@ -23,6 +24,7 @@ router.use('/organizations', organizationRoutes);
 router.use('/accounts', accountRouter);
 router.use('/roster', rosterRoutes);
 router.use('/activities', activityRoutes);
+router.use('/kepengurusan', kepengurusanRoutes);
 router.use('/templates', templateRoutes);
 
 // Jenis surat

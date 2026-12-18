@@ -14,10 +14,14 @@ export default function Dashboard() {
   const { isWaka, user } = useAuth();
   const toast = useToast();
   const [d, setD] = useState(null);
+  const [bphList, setBphList] = useState([]);
 
   useEffect(() => {
     api.get('/dashboard').then((r) => setD(r.data)).catch((e) => toast.error(errMsg(e)));
-  }, []);
+    if (isWaka) {
+      api.get('/kepengurusan').then((r) => setBphList(r.data.items || [])).catch(() => {});
+    }
+  }, [isWaka]);
 
   if (!d) return <Loading />;
   const c = d.counts;
@@ -90,6 +94,47 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+      {isWaka && (
+        <div className="card mt-3">
+          <div className="card-header bg-white d-flex justify-content-between align-items-center">
+            <h6 className="mb-0 fw-semibold">Pengajuan BPH Baru (Pergantian Kepengurusan)</h6>
+            <Link to="/pengurus-ormawa" className="btn btn-sm btn-outline-primary">Kelola</Link>
+          </div>
+          <div className="table-responsive">
+            <table className="table table-hover mb-0 align-middle">
+              <thead>
+                <tr>
+                  <th>Organisasi</th>
+                  <th>Periode Baru</th>
+                  <th>Jumlah Anggota</th>
+                  <th>Status</th>
+                  <th>Tanggal</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bphList.slice(0, 5).map((item) => (
+                  <tr key={item.id}>
+                    <td className="fw-semibold">{item.organization?.name}</td>
+                    <td>{item.periode}</td>
+                    <td>{Array.isArray(item.membersJson) ? item.membersJson.length : 0} orang</td>
+                    <td>
+                      <span className={`badge ${item.status === 'DISETUJUI' ? 'bg-success' : item.status === 'DITOLAK' ? 'bg-danger' : 'bg-warning text-dark'}`}>
+                        {item.status}
+                      </span>
+                    </td>
+                    <td className="small text-muted">{fmtDateTime(item.createdAt)}</td>
+                  </tr>
+                ))}
+                {bphList.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="text-center text-muted py-3">Belum ada pengajuan BPH baru.</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
       {!isWaka && user.organization && (
         <p className="text-muted small mt-3 mb-0">Periode kepengurusan {user.organization.periode}</p>
       )}

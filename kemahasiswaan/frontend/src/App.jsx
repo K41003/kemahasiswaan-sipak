@@ -7,7 +7,7 @@ import SubmissionList from "./pages/SubmissionList.jsx";
 import SubmissionForm from "./pages/SubmissionForm.jsx";
 import SubmissionDetail from "./pages/SubmissionDetail.jsx";
 import Organizations from "./pages/Organizations.jsx";
-import Roster from "./pages/Roster.jsx";
+import Kepengurusan from "./pages/Kepengurusan.jsx";
 import Activities from "./pages/Activities.jsx";
 import ActivityDetail from "./pages/ActivityDetail.jsx";
 import Categories from "./pages/Categories.jsx";
@@ -50,7 +50,7 @@ export default function App() {
           path="anggota"
           element={
             <ProtectedRoute roles={["KETUA_BPH"]}>
-              <Roster />
+              <Kepengurusan />
             </ProtectedRoute>
           }
         />
@@ -66,7 +66,7 @@ export default function App() {
           path="pengurus-ormawa"
           element={
             <ProtectedRoute roles={["WAKA3"]}>
-              <Roster />
+              <Kepengurusan />
             </ProtectedRoute>
           }
         />
@@ -74,7 +74,7 @@ export default function App() {
           path="organisasi/:orgId/anggota"
           element={
             <ProtectedRoute roles={["WAKA3"]}>
-              <Roster />
+              <Kepengurusan />
             </ProtectedRoute>
           }
         />

@@ -38,7 +38,7 @@ const MENU_KETUA = [
   { to: "/pengajuan/baru", label: "Ajukan Surat", icon: FilePlus2, end: true },
   { to: "/pengajuan", label: "Riwayat Pengajuan", icon: Files, end: true },
   { to: "/kegiatan", label: "Program Kerja", icon: CalendarCheck },
-  { to: "/anggota", label: "Anggota & Pengurus", icon: UsersRound },
+  { to: "/anggota", label: "Kepengurusan", icon: UsersRound },
   { to: "/notifikasi", label: "Notifikasi", icon: Bell },
   { to: "/profil", label: "Profil", icon: UserCircle },
 ];

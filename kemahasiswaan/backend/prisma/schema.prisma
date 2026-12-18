@@ -72,6 +72,8 @@ model Organization {
   boardAssignments BoardAssignment[]
   activities       Activity[]
 
+  boardHandovers BoardHandover[]
+
   @@map("organizations")
 }
 
@@ -91,7 +93,8 @@ model User {
   decisions     LetterSubmission[] @relation("DecidedBy")
   documents     LetterDocument[]
   reviews       LetterReview[]
-  notifications Notification[]
+  notifications  Notification[]
+  boardHandovers BoardHandover[]
   activityLogs  ActivityLog[]
 
   @@index([organizationId])
@@ -338,6 +341,28 @@ model ActivityCommittee {
   activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
   member   Member   @relation(fields: [memberId], references: [id], onDelete: Restrict)
 
+
   @@unique([activityId, memberId])
   @@map("activity_committee")
+}
+
+model BoardHandover {
+  id              Int      @id @default(autoincrement())
+  organizationId  Int
+  submittedById   Int
+  periode         String   @db.VarChar(30)
+  membersJson     Json
+  beritaAcaraPath String   @db.VarChar(500)
+  beritaAcaraName String   @db.VarChar(255)
+  status          String   @default("MENUNGGU") @db.VarChar(30)
+  notes           String?  @db.Text
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  submittedBy  User         @relation(fields: [submittedById], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([status])
+  @@map("board_handovers")
 }
