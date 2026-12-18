@@ -151,7 +151,7 @@ export default function Activities() {
           </div>
         </div>
       ) : (
-        <div className="d-flex flex-column gap-3">
+        <div className="row g-3">
           {Object.entries(
             [...data.items]
               .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
@@ -167,33 +167,34 @@ export default function Activities() {
                 return acc;
               }, {})
           ).map(([monthLabel, list]) => (
-            <div className="card" key={monthLabel}>
-              <div className="card-header bg-white fw-semibold d-flex align-items-center gap-2">
-                <CalendarDays size={16} className="text-primary" />
-                <span>{monthLabel}</span>
-                <span className="badge bg-light text-dark ms-auto">
-                  {list.length} proker
-                </span>
-              </div>
-              <div className="list-group list-group-flush">
-                {list.map((a) => (
-                  <Link
-                    key={a.id}
-                    to={`/kegiatan/${a.id}`}
-                    className="list-group-item list-group-item-action d-flex flex-wrap justify-content-between align-items-center gap-2 py-3"
-                  >
-                    <div>
-                      <div className="fw-semibold">{a.title}</div>
-                      <div className="small text-muted">
-                        {fmtRange(a.startDate, a.endDate)}
-                        {a.division ? ` · Divisi ${a.division.name}` : ""}
+            <div className="col-md-6 col-xl-4" key={monthLabel}>
+              <div className="card h-100">
+                <div className="card-header bg-white fw-semibold d-flex align-items-center gap-2">
+                  <CalendarDays size={16} className="text-primary" />
+                  <span>{monthLabel}</span>
+                  <span className="badge bg-light text-dark ms-auto">
+                    {list.length} proker
+                  </span>
+                </div>
+                <div className="card-body d-flex flex-column gap-2">
+                  {list.map((a) => (
+                    <Link
+                      key={a.id}
+                      to={`/kegiatan/${a.id}`}
+                      className="text-decoration-none border rounded p-2 d-flex justify-content-between align-items-start gap-2 bg-light-subtle"
+                    >
+                      <div>
+                        <div className="fw-semibold text-body">{a.title}</div>
+                        <div className="small text-muted">
+                          {fmtRange(a.startDate, a.endDate)}
+                        </div>
                       </div>
-                    </div>
-                    <span className={`badge ${ACTIVITY_STATUS[a.status].cls}`}>
-                      {ACTIVITY_STATUS[a.status].label}
-                    </span>
-                  </Link>
-                ))}
+                      <span className={`badge ${ACTIVITY_STATUS[a.status].cls}`}>
+                        {ACTIVITY_STATUS[a.status].label}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
               </div>
             </div>
           ))}
