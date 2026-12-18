@@ -151,44 +151,50 @@ export default function Activities() {
           </div>
         </div>
       ) : (
-        <div className="row g-3">
-          {data.items.map((a) => (
-            <div className="col-md-6 col-xl-4" key={a.id}>
-              <Link
-                to={`/kegiatan/${a.id}`}
-                className="card h-100 text-decoration-none text-body"
-              >
-                <div className="card-body d-flex flex-column">
-                  <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
-                    <h2 className="h6 fw-bold mb-0">{a.title}</h2>
+        <div className="d-flex flex-column gap-3">
+          {Object.entries(
+            [...data.items]
+              .sort((a, b) => new Date(a.startDate) - new Date(b.startDate))
+              .reduce((acc, a) => {
+                const key = a.startDate
+                  ? new Date(a.startDate).toLocaleDateString("id-ID", {
+                      month: "long",
+                      year: "numeric",
+                    })
+                  : "Jadwal Belum Ditentukan";
+                if (!acc[key]) acc[key] = [];
+                acc[key].push(a);
+                return acc;
+              }, {})
+          ).map(([monthLabel, list]) => (
+            <div className="card" key={monthLabel}>
+              <div className="card-header bg-white fw-semibold d-flex align-items-center gap-2">
+                <CalendarDays size={16} className="text-primary" />
+                <span>{monthLabel}</span>
+                <span className="badge bg-light text-dark ms-auto">
+                  {list.length} proker
+                </span>
+              </div>
+              <div className="list-group list-group-flush">
+                {list.map((a) => (
+                  <Link
+                    key={a.id}
+                    to={`/kegiatan/${a.id}`}
+                    className="list-group-item list-group-item-action d-flex flex-wrap justify-content-between align-items-center gap-2 py-3"
+                  >
+                    <div>
+                      <div className="fw-semibold">{a.title}</div>
+                      <div className="small text-muted">
+                        {fmtRange(a.startDate, a.endDate)}
+                        {a.division ? ` · Divisi ${a.division.name}` : ""}
+                      </div>
+                    </div>
                     <span className={`badge ${ACTIVITY_STATUS[a.status].cls}`}>
                       {ACTIVITY_STATUS[a.status].label}
                     </span>
-                  </div>
-                  <div className="small text-muted mb-1">
-                    <CalendarDays size={14} className="me-1" />
-                    {fmtRange(a.startDate, a.endDate)}
-                  </div>
-                  {a.location && (
-                    <div className="small text-muted mb-1">
-                      <MapPin size={14} className="me-1" />
-                      {a.location}
-                    </div>
-                  )}
-                  <div className="small mb-3">
-                    {a.division ? `Divisi ${a.division.name}` : "Tanpa divisi"}
-                    {a.picMember ? ` · PJ: ${a.picMember.name}` : ""}
-                  </div>
-                  <div className="mt-auto">
-                    <div className="small text-muted">
-                      <Users size={14} className="me-1" />
-                      {a._count.committee} panitia
-                      <FileText size={14} className="ms-3 me-1" />
-                      {a._count.submissions} surat
-                    </div>
-                  </div>
-                </div>
-              </Link>
+                  </Link>
+                ))}
+              </div>
             </div>
           ))}
         </div>
