@@ -102,44 +102,26 @@ export default function ActivityDetail() {
       <div className="row g-3">
         <div className="col-lg-8">
           <div className="card mb-3">
-            <div className="card-header fw-semibold d-flex flex-wrap justify-content-between align-items-center gap-2">
-              <span>Status & Realisasi Proker</span>
+            <div className="card-header fw-semibold">Status &amp; Realisasi Proker</div>
+            <div className="card-body">
               {!isWaka && (
-                <div className="btn-group btn-group-sm" role="group">
-                  <button
-                    type="button"
-                    className={`btn ${a.status === 'RENCANA' || a.status === 'BERJALAN' ? 'btn-primary' : 'btn-outline-primary'}`}
-                    onClick={async () => {
-                      await api.put(`/activities/${a.id}`, { ...a, status: 'BERJALAN' });
+                <div className="mb-3">
+                  <label className="form-label fw-semibold small text-muted">Status Pelaksanaan</label>
+                  <select
+                    className="form-select"
+                    value={a.status}
+                    onChange={async (e) => {
+                      await api.put(`/activities/${a.id}`, { ...a, status: e.target.value });
                       load();
                     }}
                   >
-                    Rencana / Berjalan
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn ${a.status === 'SELESAI' ? 'btn-success' : 'btn-outline-success'}`}
-                    onClick={async () => {
-                      await api.put(`/activities/${a.id}`, { ...a, status: 'SELESAI' });
-                      load();
-                    }}
-                  >
-                    Terlaksana
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn ${a.status === 'BATAL' ? 'btn-danger' : 'btn-outline-danger'}`}
-                    onClick={async () => {
-                      await api.put(`/activities/${a.id}`, { ...a, status: 'BATAL' });
-                      load();
-                    }}
-                  >
-                    Batal
-                  </button>
+                    <option value="RENCANA">Rencana</option>
+                    <option value="BERJALAN">Sedang Berjalan</option>
+                    <option value="SELESAI">Terlaksana (Selesai)</option>
+                    <option value="BATAL">Tidak Terlaksana / Batal</option>
+                  </select>
                 </div>
               )}
-            </div>
-            <div className="card-body">
               {a.status === 'RENCANA' || a.status === 'BERJALAN' ? (
                 <div className="text-muted small">
                   Proker masih dalam tahap perencanaan/pelaksanaan. Jika sudah selesai, klik <strong>Terlaksana</strong> untuk mengunggah LPJ &amp; Dokumentasi, atau klik <strong>Batal</strong> jika tidak terlaksana.
@@ -277,39 +259,6 @@ export default function ActivityDetail() {
               <Info label="Penanggung jawab">{a.picMember?.name}</Info>
               {a.description && <Info label="Deskripsi"><span className="fw-normal" style={{ whiteSpace: 'pre-wrap' }}>{a.description}</span></Info>}
             </div>
-          </div>
-
-          <div className="card mb-3">
-            <div className="card-header d-flex justify-content-between align-items-center">
-              <span>Panitia ({a.committee.length})</span>
-              {!isWaka && <button className="btn btn-sm btn-outline-primary" onClick={() => { loadMembers(); setComm({ memberId: '', role: '' }); }}><Plus size={16} /></button>}
-            </div>
-            <ul className="list-group list-group-flush">
-              {a.committee.length === 0 && <li className="list-group-item text-muted small">Belum ada panitia.</li>}
-              {a.committee.map((c) => (
-                <li className="list-group-item d-flex justify-content-between align-items-center" key={c.id}>
-                  <div><div className="fw-semibold">{c.member.name}</div><small className="text-muted">{c.role}</small></div>
-                  {!isWaka && <button className="btn btn-sm btn-outline-danger" onClick={() => setDelComm(c)} aria-label="Hapus panitia"><Trash2 size={14} /></button>}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="card">
-            <div className="card-header d-flex justify-content-between align-items-center">
-              <span>Surat terkait ({a.submissions.length})</span>
-              {!isWaka && <Link className="btn btn-sm btn-outline-primary" to={`/pengajuan/baru?kegiatan=${a.id}`}><FilePlus2 size={16} className="me-1" />Ajukan</Link>}
-            </div>
-            <ul className="list-group list-group-flush">
-              {a.submissions.length === 0 && <li className="list-group-item text-muted small">Belum ada surat yang ditautkan ke kegiatan ini.</li>}
-              {a.submissions.map((s) => (
-                <li className="list-group-item" key={s.id}>
-                  <Link to={`/pengajuan/${s.id}`} className="fw-semibold text-decoration-none">{s.subject}</Link>
-                  <div className="small text-muted mb-1">{s.category.name} · {s.letterNumber}</div>
-                  <StatusBadge status={s.status} />
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
       </div>
