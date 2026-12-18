@@ -1,3 +1,4 @@
+import path from 'path';
 import { prisma } from '../lib/prisma.js';
 import { HttpError } from '../utils/HttpError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -229,4 +230,45 @@ export const removeCommittee = asyncHandler(async (req, res) => {
   await prisma.activityCommittee.delete({ where: { id: row.id } });
   await logActivity(prisma, { userId: req.user.id, action: 'HAPUS_PANITIA', entity: 'ActivityCommittee', entityId: row.id, detail: `${a.title}: ${row.member.name}`, ip: req.ip });
   res.json({ message: 'Panitia berhasil dihapus.' });
+});
+
+export const uploadLpj = asyncHandler(async (req, res) => {
+  const a = await loadActivity(req, Number(req.params.id));
+  if (!req.file) throw new HttpError(400, 'File LPJ wajib diunggah.');
+  const updated = await prisma.activity.update({
+    where: { id: a.id },
+    data: { lpjPath: req.file.path || req.file.filename, lpjName: req.file.originalname },
+  });
+  res.json({ message: 'LPJ berhasil diunggah.', activity: updated });
+});
+
+export const uploadDocumentation = asyncHandler(async (req, res) => {
+  const a = await loadActivity(req, Number(req.params.id));
+  if (!req.file) throw new HttpError(400, 'File dokumentasi wajib diunggah.');
+  const updated = await prisma.activity.update({
+    where: { id: a.id },
+    data: { documentationPath: req.file.path || req.file.filename, documentationName: req.file.originalname },
+  });
+  res.json({ message: 'Dokumentasi berhasil diunggah.', activity: updated });
+});
+
+export const saveCancelReason = asyncHandler(async (req, res) => {
+  const a = await loadActivity(req, Number(req.params.id));
+  const reason = (req.body.cancelReason || '').trim();
+  if (!reason) throw new HttpError(400, 'Keterangan pembatalan wajib diisi.');
+  const updated = await prisma.activity.update({
+    where: { id: a.id },
+    data: { status: 'BATAL', cancelReason: reason },
+  });
+  res.json({ message: 'Keterangan pembatalan disimpan.', activity: updated });
+});
+
+export const downloadRealization = asyncHandler(async (req, res) => {
+  const a = await loadActivity(req, Number(req.params.id));
+  const type = req.params.type;
+  const filePath = type === 'lpj' ? a.lpjPath : a.documentationPath;
+  const fileName = type === 'lpj' ? a.lpjName : a.documentationName;
+  if (!filePath) throw new HttpError(404, 'File belum diunggah.');
+  const abs = path.isAbsolute(filePath) ? filePath : path.resolve('uploads', filePath);
+  res.download(abs, fileName || `${type}.pdf`);
 });

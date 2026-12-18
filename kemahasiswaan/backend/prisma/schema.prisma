@@ -298,8 +298,13 @@ model Activity {
   startDate      DateTime?      @db.Date
   endDate        DateTime?      @db.Date
   location       String?        @db.VarChar(200)
-  status         ActivityStatus @default(RENCANA)
-  createdAt      DateTime       @default(now())
+  status            ActivityStatus @default(RENCANA)
+  lpjPath           String?        @db.VarChar(500)
+  lpjName           String?        @db.VarChar(255)
+  documentationPath String?        @db.VarChar(500)
+  documentationName String?        @db.VarChar(255)
+  cancelReason      String?        @db.Text
+  createdAt         DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
   organization Organization        @relation(fields: [organizationId], references: [id])

@@ -102,49 +102,127 @@ export default function ActivityDetail() {
       <div className="row g-3">
         <div className="col-lg-8">
           <div className="card mb-3">
-            <div className="card-header d-flex justify-content-between align-items-center">
-              <span>Tugas</span>
-              {!isWaka && <button className="btn btn-sm btn-primary" onClick={() => { loadMembers(); setTask({ title: '', assigneeId: '', dueDate: '', status: 'BELUM' }); }}><Plus size={16} className="me-1" />Tambah Tugas</button>}
+            <div className="card-header fw-semibold">
+              {a.status === 'BATAL' ? 'Keterangan Pembatalan Proker' : 'Realisasi Proker (LPJ & Dokumentasi)'}
             </div>
-            <div className="card-body pb-2">
-              <div className="d-flex justify-content-between small mb-1">
-                <span>{a.progress.total ? `${a.progress.done} dari ${a.progress.total} tugas selesai` : 'Belum ada tugas'}</span>
-                <span className="fw-semibold">{a.progress.percent}%</span>
-              </div>
-              <div className="progress mb-2" style={{ height: 8 }} role="progressbar" aria-valuenow={a.progress.percent} aria-valuemin="0" aria-valuemax="100">
-                <div className="progress-bar bg-success" style={{ width: `${a.progress.percent}%` }} />
-              </div>
-            </div>
-            <div className="table-responsive">
-              <table className="table align-middle mb-0">
-                <thead><tr><th>Tugas</th><th>Pelaksana</th><th>Tenggat</th><th>Status</th>{!isWaka && <th />}</tr></thead>
-                <tbody>
-                  {a.tasks.length === 0 && <tr><td colSpan={isWaka ? 4 : 5} className="text-center text-muted py-4">Belum ada tugas. {!isWaka && 'Pecah kegiatan menjadi tugas-tugas kecil agar progresnya terpantau.'}</td></tr>}
-                  {a.tasks.map((t) => {
-                    const late = a.status !== 'BATAL' && isOverdue(t.dueDate, t.status);
-                    return (
-                      <tr key={t.id}>
-                        <td className="fw-semibold">{t.title}</td>
-                        <td>{t.assignee?.name || '-'}</td>
-                        <td className={late ? 'text-danger fw-semibold' : ''}>{fmtDate(t.dueDate)}{late && <div className="small">Terlambat</div>}</td>
-                        <td>
-                          {isWaka ? <span className={`badge ${TASK_STATUS[t.status].cls}`}>{TASK_STATUS[t.status].label}</span> : (
-                            <select className="form-select form-select-sm" style={{ minWidth: 110 }} value={t.status} disabled={busy} onChange={(e) => quickStatus(t, e.target.value)} aria-label={`Status tugas ${t.title}`}>
-                              {Object.entries(TASK_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-                            </select>
-                          )}
-                        </td>
-                        {!isWaka && (
-                          <td className="text-end text-nowrap">
-                            <button className="btn btn-sm btn-outline-primary me-1" onClick={() => { loadMembers(); setTask({ id: t.id, title: t.title, assigneeId: t.assigneeId || '', dueDate: toDateInput(t.dueDate), status: t.status }); }} aria-label="Ubah tugas"><Pencil size={15} /></button>
-                            <button className="btn btn-sm btn-outline-danger" onClick={() => setDelTask(t)} aria-label="Hapus tugas"><Trash2 size={15} /></button>
-                          </td>
-                        )}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+            <div className="card-body">
+              {a.status === 'BATAL' ? (
+                <div>
+                  <p className="text-muted small mb-2">
+                    Proker ini berstatus <strong>Batal</strong>. Berikan keterangan alasan pembatalan proker.
+                  </p>
+                  {isWaka ? (
+                    <div className="p-3 bg-light rounded">{a.cancelReason || 'Belum ada keterangan pembatalan.'}</div>
+                  ) : (
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const reason = e.target.cancelReason.value.trim();
+                        if (!reason) return toast.error('Keterangan pembatalan wajib diisi.');
+                        try {
+                          const { data } = await api.patch(`/activities/${a.id}/cancel-reason`, { cancelReason: reason });
+                          toast.success(data.message);
+                          load();
+                        } catch (err) {
+                          toast.error(errMsg(err));
+                        }
+                      }}
+                    >
+                      <textarea
+                        name="cancelReason"
+                        className="form-control mb-2"
+                        rows="3"
+                        defaultValue={a.cancelReason || ''}
+                        placeholder="Tuliskan alasan mengapa proker tidak terlaksana / batal..."
+                        required
+                      />
+                      <button className="btn btn-sm btn-primary">Simpan Keterangan Batal</button>
+                    </form>
+                  )}
+                </div>
+              ) : (
+                <div className="d-flex flex-column gap-3">
+                  <div className="alert alert-info py-2 mb-0 small">
+                    Setelah proker terlaksana, silakan unggah <strong>LPJ</strong> dan <strong>Dokumentasi</strong> kegiatan.
+                  </div>
+
+                  <div className="border rounded p-3">
+                    <div className="fw-semibold mb-1">1. Laporan Pertanggungjawaban (LPJ)</div>
+                    {a.lpjName ? (
+                      <div className="mb-2">
+                        <a
+                          href={`${api.defaults.baseURL || '/api'}/activities/${a.id}/download/lpj`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn btn-sm btn-outline-success"
+                        >
+                          Unduh LPJ: {a.lpjName}
+                        </a>
+                      </div>
+                    ) : (
+                      <div className="text-muted small mb-2">Belum ada file LPJ yang diunggah.</div>
+                    )}
+                    {!isWaka && (
+                      <input
+                        type="file"
+                        className="form-control form-control-sm"
+                        accept=".pdf,.doc,.docx"
+                        onChange={async (e) => {
+                          const file = e.target.files[0];
+                          if (!file) return;
+                          const fd = new FormData();
+                          fd.append('file', file);
+                          try {
+                            const { data } = await api.post(`/activities/${a.id}/lpj`, fd);
+                            toast.success(data.message);
+                            load();
+                          } catch (err) {
+                            toast.error(errMsg(err));
+                          }
+                        }}
+                      />
+                    )}
+                  </div>
+
+                  <div className="border rounded p-3">
+                    <div className="fw-semibold mb-1">2. Dokumentasi Kegiatan</div>
+                    {a.documentationName ? (
+                      <div className="mb-2">
+                        <a
+                          href={`${api.defaults.baseURL || '/api'}/activities/${a.id}/download/documentation`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn btn-sm btn-outline-success"
+                        >
+                          Unduh Dokumentasi: {a.documentationName}
+                        </a>
+                      </div>
+                    ) : (
+                      <div className="text-muted small mb-2">Belum ada file dokumentasi yang diunggah.</div>
+                    )}
+                    {!isWaka && (
+                      <input
+                        type="file"
+                        className="form-control form-control-sm"
+                        accept=".pdf,.zip,.jpg,.jpeg,.png"
+                        onChange={async (e) => {
+                          const file = e.target.files[0];
+                          if (!file) return;
+                          const fd = new FormData();
+                          fd.append('file', file);
+                          try {
+                            const { data } = await api.post(`/activities/${a.id}/documentation`, fd);
+                            toast.success(data.message);
+                            load();
+                          } catch (err) {
+                            toast.error(errMsg(err));
+                          }
+                        }}
+                      />
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

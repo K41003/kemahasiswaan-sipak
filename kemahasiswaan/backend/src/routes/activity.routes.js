@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { body, param, query } from 'express-validator';
 import { authenticate, authorize } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { uploadDocument } from '../middleware/upload.js';
 import * as c from '../controllers/activity.controller.js';
 
 const router = Router();
@@ -73,5 +74,10 @@ router.post(
   c.addCommittee
 );
 router.delete('/:id/committee/:cid', write, [idParam, param('cid').isInt({ min: 1 }).withMessage('ID panitia tidak valid.')], validate, c.removeCommittee);
+
+router.post('/:id/lpj', write, uploadDocument, [idParam], validate, c.uploadLpj);
+router.post('/:id/documentation', write, uploadDocument, [idParam], validate, c.uploadDocumentation);
+router.patch('/:id/cancel-reason', write, [idParam], validate, c.saveCancelReason);
+router.get('/:id/download/:type', [idParam, param('type').isIn(['lpj', 'documentation'])], validate, c.downloadRealization);
 
 export default router;
