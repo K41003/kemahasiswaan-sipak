@@ -118,9 +118,34 @@ export default function Dashboard() {
                     <td>{item.periode}</td>
                     <td>{Array.isArray(item.membersJson) ? item.membersJson.length : 0} orang</td>
                     <td>
-                      <span className={`badge ${item.status === 'DISETUJUI' ? 'bg-success' : item.status === 'DITOLAK' ? 'bg-danger' : 'bg-warning text-dark'}`}>
-                        {item.status}
-                      </span>
+                      <div className="d-flex align-items-center gap-2">
+                        <span className={`badge ${item.status === 'DISETUJUI' ? 'bg-success' : item.status === 'DITOLAK' ? 'bg-danger' : 'bg-warning text-dark'}`}>
+                          {item.status}
+                        </span>
+                        {item.status === 'DISETUJUI' && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-primary"
+                            onClick={async () => {
+                              try {
+                                const res = await api.get(`/kepengurusan/${item.id}/sk`, { responseType: 'blob' });
+                                const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = `SK-Kepengurusan-${item.periode}.pdf`;
+                                document.body.appendChild(a);
+                                a.click();
+                                a.remove();
+                                window.URL.revokeObjectURL(url);
+                              } catch (err) {
+                                toast.error(errMsg(err));
+                              }
+                            }}
+                          >
+                            Unduh SK (PDF)
+                          </button>
+                        )}
+                      </div>
                     </td>
                     <td className="small text-muted">{fmtDateTime(item.createdAt)}</td>
                   </tr>

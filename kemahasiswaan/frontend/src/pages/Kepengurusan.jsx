@@ -96,11 +96,14 @@ export default function Kepengurusan() {
     }
   };
 
-  const handleStatus = async (id, status) => {
+  const handleStatus = async (item, status) => {
     try {
-      const { data } = await api.patch(`/kepengurusan/${id}/status`, { status });
+      const { data } = await api.patch(`/kepengurusan/${item.id}/status`, { status });
       toast.success(data.message);
       load();
+      if (status === 'DISETUJUI') {
+        await downloadSK(item);
+      }
     } catch (err) {
       toast.error(errMsg(err));
     }
@@ -276,10 +279,10 @@ export default function Kepengurusan() {
                       <td>
                         {item.status === 'MENUNGGU' && (
                           <div className="d-flex gap-1">
-                            <button className="btn btn-sm btn-success" onClick={() => handleStatus(item.id, 'DISETUJUI')} title="Setujui">
+                            <button className="btn btn-sm btn-success" onClick={() => handleStatus(item, 'DISETUJUI')} title="Setujui">
                               <Check size={14} />
                             </button>
-                            <button className="btn btn-sm btn-danger" onClick={() => handleStatus(item.id, 'DITOLAK')} title="Tolak">
+                            <button className="btn btn-sm btn-danger" onClick={() => handleStatus(item, 'DITOLAK')} title="Tolak">
                               <X size={14} />
                             </button>
                           </div>
