@@ -33,5 +33,11 @@ router.get(
   validate,
   c.downloadBeritaAcara
 );
+router.get(
+  '/:id/sk',
+  [param('id').isInt({ min: 1 }).withMessage('ID tidak valid.')],
+  validate,
+  c.downloadSK
+);
 
 export default router;

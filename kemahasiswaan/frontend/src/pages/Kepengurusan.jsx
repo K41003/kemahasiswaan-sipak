@@ -80,6 +80,22 @@ export default function Kepengurusan() {
     }
   };
 
+  const downloadSK = async (item) => {
+    try {
+      const res = await api.get(`/kepengurusan/${item.id}/sk`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SK-Kepengurusan-${item.periode}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      toast.error(errMsg(err));
+    }
+  };
+
   const handleStatus = async (id, status) => {
     try {
       const { data } = await api.patch(`/kepengurusan/${id}/status`, { status });
@@ -245,7 +261,16 @@ export default function Kepengurusan() {
                         <Download size={14} className="me-1" /> {item.beritaAcaraName}
                       </button>
                     </td>
-                    <td>{badge(item.status)}</td>
+                    <td>
+                      <div className="d-flex flex-column gap-1 align-items-start">
+                        {badge(item.status)}
+                        {item.status === 'DISETUJUI' && (
+                          <button className="btn btn-sm btn-outline-primary" onClick={() => downloadSK(item)}>
+                            <Download size={14} className="me-1" /> Unduh SK (PDF)
+                          </button>
+                        )}
+                      </div>
+                    </td>
                     <td className="small text-muted">{fmtDateTime(item.createdAt)}</td>
                     {isWaka && (
                       <td>
